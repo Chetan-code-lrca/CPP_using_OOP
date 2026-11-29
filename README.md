@@ -1,10 +1,12 @@
 # C++ OOP Practice
 
-A small collection of C++ examples for object-oriented programming coursework. The current example demonstrates **runtime polymorphism (late binding)** through a base-class pointer.
+A small collection of C++ examples for object-oriented programming coursework. The current example demonstrates **runtime polymorphism (late binding)** and safe ownership through a base-class pointer.
 
-## Example: virtual functions
+## Example: virtual functions and polymorphic destruction
 
-The program defines a base class and two derived classes. It stores pointers to the objects in an array of `const Base*` and calls `display()` through each pointer. The runtime type selects the overridden method.
+The program stores three objects in an array of `std::unique_ptr<Base>` and calls `display()` through each pointer. The runtime type selects the overridden method.
+
+When the array is destroyed, the virtual destructor dispatches through the base-class pointer. The output shows the derived destructor running before its base destructor, including the full `DerivedC -> DerivedB -> Base` chain.
 
 Expected output:
 
@@ -12,6 +14,12 @@ Expected output:
 One
 Two
 Three
+DerivedC destroyed
+DerivedB destroyed
+Base destroyed
+DerivedB destroyed
+Base destroyed
+Base destroyed
 ```
 
 ## Requirements
@@ -31,7 +39,7 @@ Windows with MinGW:
 
 ```powershell
 g++ -std=c++17 -Wall -Wextra -Wpedantic -Werror virtual_functions.cpp -o virtual_functions.exe
-.\virtual_functions.exe
+.\\virtual_functions.exe
 ```
 
 ## Concepts demonstrated
@@ -39,6 +47,7 @@ g++ -std=c++17 -Wall -Wextra -Wpedantic -Werror virtual_functions.cpp -o virtual
 - Inheritance
 - Virtual functions and `override`
 - Polymorphic calls through base-class pointers
-- Virtual destructors
+- RAII ownership with `std::unique_ptr`
+- Virtual destructor dispatch and derived-to-base destruction order
 
-GitHub Actions compiles the example with warnings treated as errors and checks its exact output on each push and pull request.
+GitHub Actions compiles the example with warnings treated as errors, enables AddressSanitizer and UndefinedBehaviorSanitizer, and checks its exact output on each push and pull request.
