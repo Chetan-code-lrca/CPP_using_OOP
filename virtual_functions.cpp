@@ -1,9 +1,12 @@
 #include <array>
 #include <iostream>
+#include <memory>
 
 class Base {
 public:
-    virtual ~Base() = default;
+    virtual ~Base() {
+        std::cout << "Base destroyed\n";
+    }
 
     virtual void display() const {
         std::cout << "One\n";
@@ -12,6 +15,10 @@ public:
 
 class DerivedB : public Base {
 public:
+    ~DerivedB() override {
+        std::cout << "DerivedB destroyed\n";
+    }
+
     void display() const override {
         std::cout << "Two\n";
     }
@@ -19,18 +26,23 @@ public:
 
 class DerivedC : public DerivedB {
 public:
+    ~DerivedC() override {
+        std::cout << "DerivedC destroyed\n";
+    }
+
     void display() const override {
         std::cout << "Three\n";
     }
 };
 
 int main() {
-    const Base first;
-    const DerivedB second;
-    const DerivedC third;
-    const std::array<const Base*, 3> objects{&first, &second, &third};
+    const std::array<std::unique_ptr<Base>, 3> objects{
+        std::make_unique<Base>(),
+        std::make_unique<DerivedB>(),
+        std::make_unique<DerivedC>(),
+    };
 
-    for (const Base* object : objects) {
+    for (const auto& object : objects) {
         object->display();
     }
 
